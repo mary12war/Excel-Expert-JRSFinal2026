@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Excel Expert Final Test</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="mock-banner" class="mock-banner" hidden>
+    MOCK MODE: practice only. Nothing is saved to Google Sheets.
+  </div>
+
+  <!-- Sticky bar shown during the test -->
+  <header id="test-bar" class="test-bar" hidden>
+    <div class="test-bar__inner">
+      <div class="test-bar__student" id="bar-student"></div>
+      <div class="timer" id="timer" role="timer" aria-label="Time left">
+        <span class="timer__label">Time left</span>
+        <span class="timer__value" id="timer-value">--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Screen-reader announcements (time warnings, saves) -->
+  <div id="sr-status" class="visually-hidden" aria-live="polite"></div>
+
+  <main id="main" class="container">
+
+    <!-- Loading -->
+    <section id="screen-loading" class="screen card">
+      <p>Loading…</p>
+    </section>
+
+    <!-- Test closed -->
+    <section id="screen-closed" class="screen card center" hidden>
+      <h1 tabindex="-1">The test is not open yet.</h1>
+    </section>
+
+    <!-- Setup problem (teacher message) -->
+    <section id="screen-setup" class="screen card center" hidden>
+      <h1 tabindex="-1">The test is not ready</h1>
+      <p>The test has not been connected to the gradebook yet. Please tell your teacher.</p>
+    </section>
+
+    <!-- Start screen -->
+    <section id="screen-start" class="screen card" hidden>
+      <h1 tabindex="-1">Excel Expert: Final Test</h1>
+      <p class="lead">Skill 2: Manage and format data · Skill 3: Create advanced formulas</p>
+
+      <h2 class="h3">Before you start</h2>
+      <ul class="rules">
+        <li>There are <strong>20 questions</strong> worth <strong>5 points</strong> each.</li>
+        <li>You have <strong><span id="rule-minutes">30</span> minutes</strong>. The timer starts when you press <em>Start test</em>.</li>
+        <li>You can take this test <strong>only once</strong>.</li>
+        <li>When the time runs out, your answers are <strong>submitted automatically</strong>.</li>
+        <li>If the page reloads, your answers and the timer are kept.</li>
+        <li>Stay on this page. Leaving the test tab is recorded.</li>
+      </ul>
+
+      <form id="start-form" novalidate>
+        <div class="field">
+          <label for="student-id">Student ID</label>
+          <input id="student-id" name="studentId" type="text" autocomplete="off" required maxlength="40" aria-describedby="student-id-error">
+          <p class="field-error" id="student-id-error" hidden>Enter your Student ID.</p>
+        </div>
+        <div class="field">
+          <label for="student-name">Full name</label>
+          <input id="student-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="student-name-error">
+          <p class="field-error" id="student-name-error" hidden>Enter your full name.</p>
+        </div>
+        <div class="field">
+          <label for="student-group">Group / section</label>
+          <input id="student-group" name="group" type="text" autocomplete="off" required maxlength="40" aria-describedby="student-group-error">
+          <p class="field-error" id="student-group-error" hidden>Enter your group or section.</p>
+        </div>
+
+        <div id="start-message" class="alert" role="alert" hidden></div>
+
+        <button type="submit" class="btn btn--primary btn--large" id="start-btn">Start test</button>
+      </form>
+    </section>
+
+    <!-- Test -->
+    <section id="screen-test" class="screen" hidden>
+      <div class="test-layout">
+        <div class="question-panel card">
+          <p class="q-meta" id="q-meta"></p>
+          <h1 class="q-heading" id="q-heading" tabindex="-1"></h1>
+          <div id="q-body"></div>
+
+          <div class="q-nav">
+            <button type="button" class="btn" id="prev-btn">← Previous</button>
+            <button type="button" class="btn btn--primary" id="next-btn">Next →</button>
+          </div>
+        </div>
+
+        <aside class="navigator card" aria-labelledby="nav-title">
+          <h2 class="h3" id="nav-title">Questions</h2>
+          <p class="nav-summary" id="nav-summary"></p>
+          <ol class="nav-grid" id="nav-grid"></ol>
+          <div class="nav-legend" aria-hidden="true">
+            <span><i class="dot dot--answered"></i> Answered</span>
+            <span><i class="dot"></i> Not answered</span>
+          </div>
+          <button type="button" class="btn btn--submit" id="submit-btn">Submit test</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Sending -->
+    <section id="screen-sending" class="screen card center" hidden>
+      <h1 tabindex="-1">Submitting your test…</h1>
+      <p>Please wait and do not close this page.</p>
+    </section>
+
+    <!-- Submit failed -->
+    <section id="screen-retry" class="screen card center" hidden>
+      <h1 tabindex="-1">Your test has not been submitted yet</h1>
+      <p>We could not reach the gradebook. <strong>Your answers are saved on this device.</strong></p>
+      <p>Check your internet connection, then press <em>Retry submit</em>. Do not close this page. If it still fails, call your teacher.</p>
+      <p class="muted" id="retry-detail"></p>
+      <button type="button" class="btn btn--primary btn--large" id="retry-btn">Retry submit</button>
+    </section>
+
+    <!-- Done -->
+    <section id="screen-done" class="screen card center" hidden>
+      <h1 tabindex="-1">Your test has been submitted. Thank you.</h1>
+      <button type="button" class="link-btn" id="next-student-btn">Next student on this computer</button>
+    </section>
+  </main>
+
+  <!-- Submit confirmation dialog -->
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text"></p>
+    <p id="confirm-unanswered" class="alert alert--warn" hidden></p>
+    <div class="dialog__actions">
+      <button type="button" class="btn" id="confirm-cancel">Go back to the test</button>
+      <button type="button" class="btn btn--submit" id="confirm-ok">Yes, submit</button>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Teacher-only files: they contain the answers. Never publish them.
+QUESTIONS.md
+apps-script/
